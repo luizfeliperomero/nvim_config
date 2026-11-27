@@ -1,35 +1,81 @@
 call plug#begin()
-    Plug 'arcticicestudio/nord-vim'
-    Plug 'preservim/nerdtree'
-    Plug 'mhartington/oceanic-next'
-    Plug 'neoclide/coc.nvim', {'branch': 'release'}
-    Plug 'neoclide/coc-prettier'
-    Plug 'neoclide/coc-tsserver'
-    Plug 'neoclide/coc-json'
-    Plug 'neoclide/coc-html'
-    Plug 'neoclide/coc-css'
-    Plug 'junegunn/fzf', { 'do': { -> fzf#install() } }
-    Plug 'junegunn/fzf.vim'
+
+" List your plugins here
+Plug 'preservim/nerdtree'
+Plug 'folke/tokyonight.nvim'
+Plug 'williamboman/mason.nvim'
+Plug 'williamboman/mason-lspconfig.nvim'
+Plug 'neovim/nvim-lspconfig'
+
+Plug 'hrsh7th/nvim-cmp'
+Plug 'hrsh7th/cmp-nvim-lsp'
+Plug 'hrsh7th/cmp-buffer'
+Plug 'hrsh7th/cmp-path'
+Plug 'hrsh7th/cmp-cmdline'
+Plug 'L3MON4D3/LuaSnip'
+Plug 'saadparwaiz1/cmp_luasnip'
+
 call plug#end()
-                                    
-syntax enable
-colorscheme OceanicNext                                 
-                                
-set number
-set autoindent                                 
-set tabstop=4                                 
-set shiftwidth=4                                 
-set expandtab
-set smarttab                                 
-set softtabstop=8
-set cursorline
-set relativenumber                                 
-set termguicolors
-                                
+
+" GENERAL CONFIG
+set relativenumber
+set shortmess=A
+set shiftwidth=4
+
+" NERDTREE
 nnoremap <C-d> :NERDTreeToggle<CR>
-nnoremap <C-s> :NERDTreeFind<CR>
-nnoremap <C-_> :FZF<CR>
-autocmd VimEnter * NERDTree | wincmd p
-let g:rg_command = 'rg --vimgrep --no-ignore-messages'
-" use <tab> for trigger completion and navigate to the next complete item
-command! -nargs=0 Prettier :CocCommand prettier.forceFormatDocument
+
+" COLORSCHEMES 
+colorscheme tokyonight-night
+
+" LSP CONFIG
+lua << EOF
+require("mason").setup()
+require("mason-lspconfig").setup()
+local lspconfig = require("lspconfig")
+local capabilities = require("cmp_nvim_lsp").default_capabilities()
+
+lspconfig.tailwindcss.setup({
+  capabilities = capabilities,
+})
+lspconfig.html.setup{}
+lspconfig.cssls.setup{}
+lspconfig.ts_ls.setup{}
+lspconfig.angularls.setup{}
+lspconfig.volar.setup{}
+lspconfig.html.setup{}
+lspconfig.dockerls.setup{}
+lspconfig.asm_lsp.setup{}
+lspconfig.tailwindcss.setup{}
+EOF
+
+lua << EOF
+local cmp = require('cmp')
+cmp.setup({
+  snippet = {
+    expand = function(args)
+      require('luasnip').lsp_expand(args.body)
+    end,
+  },
+  mapping = cmp.mapping.preset.insert({
+    ['<C-d>'] = cmp.mapping.scroll_docs(-4),
+    ['<C-u>'] = cmp.mapping.scroll_docs(4),
+    ['<C-Space>'] = cmp.mapping.complete(),
+    ['<CR>'] = cmp.mapping.confirm({ select = true }),
+  }),
+  sources = cmp.config.sources({
+    { name = 'nvim_lsp' },
+    { name = 'luasnip' },
+  }, {
+    { name = 'buffer' },
+  })
+})
+EOF
+
+lua << EOF
+local capabilities = require('cmp_nvim_lsp').default_capabilities()
+
+require('lspconfig').tailwindcss.setup({
+  capabilities = capabilities,
+})
+EOF
